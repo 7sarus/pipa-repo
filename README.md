@@ -6,6 +6,7 @@ An Arch Linux ARM (`aarch64`) pacman repository built natively on GitHub Actions
 
 | Package | Vendored snapshot | Upstream source | Maintainer | Last updated |
 | --- | --- | --- | --- | --- |
+| `apklayer` | 0.5.27-1 | [https://github.com/erfanoabdi/apklayer](https://github.com/erfanoabdi/apklayer) | 7sarus | 2026-12-26 |
 
 Checked-in AUR recipes are snapshots; CI fetches each current AUR `PKGBUILD` at run time, keeps local-only assets, and applies `aur-update.patch` when present. Packages must declare `aarch64` or `any` in `arch=()`. Keep a `.SRCINFO` file (`makepkg --printsrcinfo > .SRCINFO`) in each package directory for database verification and this table.
 
@@ -32,6 +33,7 @@ Last 10 workflow runs:
 
 | Run | Date/time (UTC) | Date/time (IST) | Trigger | Result | Commit |
 | --- | --- | --- | --- | --- | --- |
+| [#3](https://github.com/7sarus/pipa-repo/actions/runs/51994377352) | 2026-12-26 19:07 | 2026-12-27 00:37 | workflow_dispatch | ✅ success | `3f9bb52` feat: scaffold aarch64 repo CI and add apklayer 0.5.27 |
 
 ## Package updates
 
