@@ -33,6 +33,7 @@ Last 10 workflow runs:
 
 | Run | Date/time (UTC) | Date/time (IST) | Trigger | Result | Commit |
 | --- | --- | --- | --- | --- | --- |
+| [#4](https://github.com/7sarus/pipa-repo/actions/runs/52020995744) | 2026-12-26 22:54 | 2026-12-27 04:24 | schedule | ✅ success | `46a4f36` docs: update README [skip ci] |
 | [#3](https://github.com/7sarus/pipa-repo/actions/runs/51994377352) | 2026-12-26 19:07 | 2026-12-27 00:37 | workflow_dispatch | ✅ success | `3f9bb52` feat: scaffold aarch64 repo CI and add apklayer 0.5.27 |
 
 ## Package updates
