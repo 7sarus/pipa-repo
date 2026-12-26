@@ -1,0 +1,365 @@
+name: Build and publish aarch64 packages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'aurpkgbuilds/**'
+      - 'localpkgbuilds/**'
+      - '.github/workflows/build.yml'
+  schedule:
+    # GitHub drops/delays scheduled runs under load; hourly attempts make a missed day very unlikely.
+    # Already-published versions are skipped by the gate, so most runs are a no-op.
+    - cron: '23 * * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: menci/archlinuxarm:base-devel
+    outputs:
+      changed: ${{ steps.gate.outputs.changed }}
+    steps:
+      - name: Check out PKGBUILDs
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Prepare builder
+        run: |
+          set -euo pipefail
+          [[ "$(uname -m)" == "aarch64" ]] || { echo "expected aarch64 runner, got $(uname -m)" >&2; exit 1; }
+          # Unprivileged Docker blocks Landlock for pacman's alpm download sandbox.
+          sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf
+          pacman -Syu --noconfirm --needed git sudo curl jq patch
+          useradd -m builder
+          install -d /etc/makepkg.conf.d
+          # Arch Linux ARM defaults to .pkg.tar.xz; force zst to match the workflow and release DB.
+          printf 'OPTIONS+=(!debug)\nPKGEXT=.pkg.tar.zst\n' > /etc/makepkg.conf.d/no-debug.conf
+          install -d -m 0755 -o builder -g builder /work/src /work/new /work/pkg
+          echo 'builder ALL=(ALL:ALL) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/builder
+          chmod 0440 /etc/sudoers.d/builder
+
+      - name: Fetch published package assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          code=$(curl -sSL -o /work/release.json -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/releases/tags/packages")
+          if [[ "$code" == "404" ]]; then
+            : > /work/published-assets
+            echo "no packages release yet"
+          elif [[ "$code" == "200" ]]; then
+            jq -r '.assets[]?.name' /work/release.json > /work/published-assets
+          else
+            echo "unexpected HTTP $code fetching packages release" >&2
+            exit 1
+          fi
+          rm -f /work/release.json
+
+      - name: Check package versions
+        id: gate
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          changed=""
+          list=""
+
+          check_pkg() {
+            local pkg="$1" workdir="$2" label="$3"
+            chown -R builder:builder "$workdir"
+            local info="/work/$pkg.SRCINFO"
+            su builder -c "cd '$workdir' && makepkg --printsrcinfo" > "$info"
+            if ! grep -qx "pkgbase = $pkg" "$info"; then
+              echo "$pkg: PKGBUILD pkgbase does not match directory name" >&2
+              exit 1
+            fi
+            local epoch ver rel full arches arch missing_pub=false name
+            epoch=$(awk -F' = ' '$1 ~ /epoch$/ {print $2; exit}' "$info")
+            ver=$(awk -F' = ' '$1 ~ /pkgver$/ {print $2; exit}' "$info")
+            rel=$(awk -F' = ' '$1 ~ /pkgrel$/ {print $2; exit}' "$info")
+            full="${epoch:+$epoch:}$ver-$rel"
+            arches=$(awk -F' = ' '$1 ~ /arch$/ {print $2}' "$info")
+            if grep -qx any <<< "$arches"; then
+              arch=any
+            elif grep -qx aarch64 <<< "$arches"; then
+              arch=aarch64
+            else
+              echo "$pkg: unsupported arch ($(echo "$arches" | tr '\n' ' ')) — needs aarch64 or any" >&2
+              exit 1
+            fi
+            echo "$pkg: $label ($full, $arch)"
+            while read -r name; do
+              if ! grep -Fqx "$name-$full-$arch.pkg.tar.zst" /work/published-assets; then
+                missing_pub=true
+              fi
+            done < <(awk -F' = ' '/^[[:space:]]*pkgname = / {print $2}' "$info")
+            if [[ "$missing_pub" == false ]]; then
+              echo "$pkg $full already published"
+            else
+              changed="${changed}${changed:+ }$pkg"
+              list="$list$pkg $full"$'\n'
+            fi
+          }
+
+          for dir in "$GITHUB_WORKSPACE"/aurpkgbuilds/*/; do
+            pkg=$(basename "$dir")
+            workdir="/work/pkg/$pkg"
+            git clone --quiet --depth=1 "https://aur.archlinux.org/$pkg.git" "$workdir"
+            revision=$(git -C "$workdir" rev-parse --short HEAD)
+            # Keep local assets and apply any deliberate recipe overlay.
+            cp -an "$dir/." "$workdir/"
+            if [[ -f "$dir/aur-update.patch" ]]; then
+              patch -d "$workdir" -p1 < "$dir/aur-update.patch"
+            fi
+            rm -rf "$workdir/.git"
+            check_pkg "$pkg" "$workdir" "AUR $revision"
+          done
+
+          for dir in "$GITHUB_WORKSPACE"/localpkgbuilds/*/; do
+            [[ -f "$dir/PKGBUILD" ]] || continue
+            pkg=$(basename "$dir")
+            workdir="/work/pkg/$pkg"
+            cp -a "$dir" "$workdir"
+            check_pkg "$pkg" "$workdir" "local"
+          done
+
+          printf '%s' "$list" > /work/build-list
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "will build: ${changed:-nothing}"
+
+      - name: Build packages
+        if: steps.gate.outputs.changed != ''
+        run: |
+          cat > /work/build.sh <<'EOS'
+          #!/bin/bash
+          set -euo pipefail
+          while read -r pkg full; do
+            [[ -n "$pkg" ]] || continue
+            cp -a "/work/pkg/$pkg" "/work/src/$pkg"
+            cd "/work/src/$pkg"
+            makepkg -s --noconfirm --nocheck --skippgpcheck
+            # Ship only package outputs declared for this base; debug packages are build internals.
+            allowed=$(makepkg --printsrcinfo | awk -F' = ' '/^[[:space:]]*pkgname = / {print $2}')
+            files=$(makepkg --packagelist)
+            for f in $files; do
+              name=$(tar -xOf "$f" .PKGINFO | awk -F' = ' '/^pkgname/{print $2}')
+              if grep -Fqx "$name" <<< "$allowed"; then
+                cp "$f" /work/new/
+              elif [[ "$name" == "$pkg-debug" ]]; then
+                :
+              else
+                echo "unexpected package file: $f (pkgname=$name)" >&2
+                exit 1
+              fi
+            done
+          done < /work/build-list
+          EOS
+          chmod +x /work/build.sh
+          chown -R builder:builder /work
+          su builder -c /work/build.sh
+
+      - name: Upload packages
+        if: steps.gate.outputs.changed != ''
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: new-packages
+          path: /work/new/*.pkg.tar.zst
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: always() && needs.build.result == 'success'
+    concurrency:
+      group: pipa-repo-publish
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    # Official Arch image handles repo-add/paccache cleanly without giving write perms to a third-party image.
+    container:
+      image: archlinux:base-devel
+    permissions:
+      contents: write
+    steps:
+      - name: Prepare publisher
+        run: pacman -Syu --noconfirm --needed curl jq git python pacman-contrib && install -d /work/new /work/db
+
+      - name: Check out package list
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Download packages
+        if: needs.build.outputs.changed != ''
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: new-packages
+          path: /work/new
+
+      - name: Create package database
+        id: db
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          cd /work/db
+          api="https://api.github.com/repos/${{ github.repository }}/releases/tags/packages"
+          code=$(curl -sSL -o /work/release.json -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" "$api")
+          urls=""
+          if [[ "$code" == "200" ]]; then
+            urls=$(jq -r '.assets[].browser_download_url | select(endswith(".pkg.tar.zst"))' /work/release.json)
+          elif [[ "$code" != "404" ]]; then
+            echo "unexpected HTTP $code fetching packages release" >&2
+            exit 1
+          fi
+          rm -f /work/release.json
+          if [[ -n "$urls" ]]; then
+            expected=$(wc -l <<< "$urls")
+            while read -r url; do curl -fsSLO "$url"; done <<< "$urls"
+            actual=(*.pkg.tar.zst)
+            [[ ${#actual[@]} -eq "$expected" ]] \
+              || { echo "downloaded package count (${#actual[@]}) does not match release assets ($expected)" >&2; exit 1; }
+          fi
+          new_pkgs=(/work/new/*.pkg.tar.zst)
+          if (( ${#new_pkgs[@]} > 0 )); then
+            cp "${new_pkgs[@]}" .
+          fi
+          pkgs=(*.pkg.tar.zst)
+          if (( ${#pkgs[@]} == 0 )); then
+            echo "no packages to publish yet"
+            echo "has_packages=false" >> "$GITHUB_OUTPUT"
+            : > /work/old-packages
+            exit 0
+          fi
+          # Keep the current version and 2 older ones; the rest leave the release after publishing.
+          printf '%s\n' "${pkgs[@]}" | sort > /work/all-packages
+          paccache -rk3 -c /work/db
+          kept=(*.pkg.tar.zst)
+          printf '%s\n' "${kept[@]}" | sort | comm -23 /work/all-packages - > /work/old-packages
+          # Drop packages no longer vendored in this repo, including split package outputs.
+          for f in *.pkg.tar.zst; do
+            name=$(tar -xOf "$f" .PKGINFO | awk -F' = ' '/^pkgname/{print $2}')
+            found=false
+            for dir in "$GITHUB_WORKSPACE"/{aur,local}pkgbuilds/*/; do
+              base=$(basename "$dir")
+              if [[ "$base" == "$name" ]] || grep -q "^[[:space:]]*pkgname = $name$" "$dir/.SRCINFO" 2>/dev/null; then
+                found=true
+                break
+              fi
+            done
+            [[ "$found" == true ]] || rm -f "$f"
+          done
+          pkgs=(*.pkg.tar.zst)
+          if (( ${#pkgs[@]} == 0 )); then
+            echo "no active packages remain"
+            echo "has_packages=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          repo-add -R -p pipa-repo.db.tar.gz "${pkgs[@]}"
+          # repo-add leaves .db/.files as symlinks; publish real copies instead.
+          rm -f pipa-repo.db pipa-repo.files
+          cp pipa-repo.db.tar.gz pipa-repo.db
+          cp pipa-repo.files.tar.gz pipa-repo.files
+          echo "has_packages=true" >> "$GITHUB_OUTPUT"
+
+      - name: Verify package database
+        if: steps.db.outputs.has_packages == 'true'
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          cd /work/db
+          db_extract=$(mktemp -d)
+          bsdtar -xf pipa-repo.db.tar.gz -C "$db_extract"
+          db_names=$(find "$db_extract" -mindepth 2 -name desc -type f -exec awk '/^%NAME%/{getline; print; exit}' {} \;)
+          missing=()
+          for info in "$GITHUB_WORKSPACE"/{aur,local}pkgbuilds/*/.SRCINFO; do
+            while read -r name; do
+              found_file=false
+              for f in *.pkg.tar.zst; do
+                pkgname=$(tar -xOf "$f" .PKGINFO | awk -F' = ' '/^pkgname/{print $2}')
+                [[ "$pkgname" == "$name" ]] && found_file=true
+              done
+              [[ "$found_file" == true ]] || missing+=("$name (package file)")
+              grep -Fqx "$name" <<< "$db_names" || missing+=("$name (database entry)")
+            done < <(awk -F' = ' '/^[[:space:]]*pkgname = / {print $2}' "$info")
+          done
+          if (( ${#missing[@]} > 0 )); then
+            printf 'missing targeted packages in database: %s\n' "${missing[*]}" >&2
+            exit 1
+          fi
+
+      - name: Prepare release files
+        if: steps.db.outputs.has_packages == 'true'
+        id: release-files
+        run: |
+          cat > /work/release-files <<'EOF'
+          /work/db/pipa-repo.db
+          /work/db/pipa-repo.db.tar.gz
+          /work/db/pipa-repo.files
+          /work/db/pipa-repo.files.tar.gz
+          EOF
+          if [[ "${{ needs.build.outputs.changed }}" != '' ]]; then
+            printf '%s\n' '/work/new/*.pkg.tar.zst' >> /work/release-files
+          fi
+          sed -i 's/^          //' /work/release-files
+          echo 'files<<EOF' >> "$GITHUB_OUTPUT"
+          cat /work/release-files >> "$GITHUB_OUTPUT"
+          echo 'EOF' >> "$GITHUB_OUTPUT"
+
+      - name: Update README
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+          REPO: ${{ github.repository }}
+          TRIGGER: ${{ github.event_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          python scripts/update-readme.py
+          if git diff --quiet -- README.md; then
+            echo "README unchanged"
+          else
+            git add README.md
+            git commit -m "docs: update README [skip ci]"
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:main
+          fi
+
+      - name: Publish release
+        if: steps.db.outputs.has_packages == 'true'
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
+        with:
+          tag_name: packages
+          name: pipa-repo aarch64 packages
+          body: Auto-built aarch64 packages for Arch Linux ARM.
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: ${{ steps.release-files.outputs.files }}
+
+      - name: Delete old package versions
+        if: steps.db.outputs.has_packages == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/${{ github.repository }}/releases"
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$api/tags/packages" \
+            | jq -r '.assets[] | "\(.id) \(.name)"' > /work/assets
+          while read -r id name; do
+            grep -Fqx "$name" /work/old-packages || continue
+            curl -fsS -X DELETE -H "Authorization: Bearer $GH_TOKEN" "$api/assets/$id"
+            echo "deleted $name"
+          done < /work/assets

@@ -1,0 +1,35 @@
+# Maintainer: 7sarus
+# Repackaged from upstream Fedora Rawhide (fc46) aarch64 RPM; upstream CI only publishes x86_64 .pkg.tar.zst.
+pkgname=apklayer
+pkgver=0.5.27
+pkgrel=1
+pkgdesc='Run Android apps on Linux in Wayland windows'
+arch=('aarch64')
+url='https://github.com/erfanoabdi/apklayer'
+license=('AGPL-3.0-or-later')
+depends=(jdk25-openjdk python python-gobject zip unzip wget zstd shadow
+         glibc libgcc libstdc++ wayland libxkbcommon cairo libpng libdrm mesa libglvnd libpipewire libpulse glib2 gstreamer gst-plugins-base-libs
+         libelf libunwind libbsd libinput systemd-libs
+         libx11 libxext libxcb fontconfig freetype2)
+optdepends=('mesa-utils: GPU checks'
+            'erofs-utils: EROFS images (OBB)'
+            'vulkan-tools: Vulkan checks'
+            'polkit: the kernel binder setup'
+            'xdg-utils: opening links in the host browser'
+            'gst-plugins-good: media codecs'
+            'gst-plugins-bad: media codecs'
+            'gst-libav: media codecs')
+backup=('etc/apklayer/instances')
+# Keep libdl_bio's .symtab intact; RPM binaries are already stripped.
+options=('!strip' '!debug' '!lto')
+install='apklayer.install'
+source=("${url}/releases/download/v${pkgver}/apklayer-${pkgver}-1.fc46.aarch64.rpm")
+noextract=("apklayer-${pkgver}-1.fc46.aarch64.rpm")
+sha256sums=('52ac8f73e6748482bb0565237d6f29543cda414aa18f4b130c71b7f84ee45630')
+
+package() {
+    bsdtar -xpf "${srcdir}/apklayer-${pkgver}-1.fc46.aarch64.rpm" -C "${pkgdir}"
+    # Fedora links libm under /usr/lib64; normalize to Arch's /usr/lib.
+    ln -sf /usr/lib/libm.so.6 "${pkgdir}/usr/lib/apklayer/native/android-root/apex/com.android.runtime/lib64/bionic/libm.so"
+    ln -sf /usr/lib/libm.so.6 "${pkgdir}/usr/lib/apklayer/native/android-system-stubs/libm.so"
+}

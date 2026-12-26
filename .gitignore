@@ -1,0 +1,4 @@
+# Local agent memory, never publish
+llm.md
+.ai/
+__pycache__/
