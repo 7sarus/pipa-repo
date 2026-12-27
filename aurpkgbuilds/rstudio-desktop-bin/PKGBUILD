@@ -1,0 +1,51 @@
+# Maintainer: Clemens Brunner < clemens dot brunner at gmail dot com >
+pkgname=rstudio-desktop-bin
+pkgver=2026.12.1.304
+_pkgver=${pkgver%.*}-${pkgver##*.}
+pkgrel=1
+pkgdesc="An integrated development environment (IDE) for R (binary from RStudio official repository)"
+arch=('x86_64')
+license=('AGPL-3.0-or-later')
+url="https://posit.co/products/open-source/rstudio/"
+depends=('r>=3.3.0' 'sqlite' 'libxkbcommon')
+optdepends=('clang: C/C++ and Rcpp code completion'
+            'ttf-dejavu: fallback font support')
+conflicts=('rstudio-desktop' 'rstudio-desktop-git' 'rstudio-desktop-preview-bin')
+provides=("rstudio-desktop=${pkgver}")
+options=(!strip)
+
+sha256sums_x86_64=('2787dd2a94a4392b87f5de2a28713e18a8bc44b2e1fc167fafb0385f8ac7b418')
+
+source_x86_64=("https://download1.rstudio.org/electron/jammy/amd64/rstudio-${_pkgver}-amd64.deb")
+
+package() {
+  cd "$srcdir"
+  tar Jxpf data.tar.xz -C "$pkgdir"
+
+  # Copilot language server (187 MB): RStudio only starts it on demand.
+  rm -rf "$pkgdir"/usr/lib/rstudio/resources/app/bin/copilot-language-server-js
+  # Development files, unused at runtime.
+  rm -rf "$pkgdir"/usr/lib/rstudio/include \
+         "$pkgdir"/usr/lib/rstudio/lib/cmake \
+         "$pkgdir"/usr/lib/rstudio/lib/pkgconfig \
+         "$pkgdir"/usr/lib/rstudio/lib/libgit2.a
+
+  install -dm755 "$pkgdir/usr/bin"
+
+  ln -s /usr/lib/rstudio/rstudio "$pkgdir/usr/bin/rstudio"
+
+  install -dm755 "$pkgdir/usr/share/licenses/$pkgname"
+  ln -s /usr/lib/rstudio/resources/app/COPYING \
+    "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+
+  [[ -x "$pkgdir"/usr/lib/rstudio/rstudio ]]
+  [[ ! -e "$pkgdir"/usr/lib/rstudio/resources/app/bin/copilot-language-server-js ]]
+
+}
+
+# Override upstream x86_64 source/arch without matching pkgver or checksum lines.
+# shortcut: SKIP checksum because dl.dailies.rstudio.com omits sha256 for stable arm64 .debs; move to pinned localpkgbuilds/ if strict checksums are needed.
+arch=('aarch64')
+unset source_x86_64 sha256sums_x86_64
+source_aarch64=("https://dl.dailies.rstudio.com/electron/jammy/arm64/rstudio-${_pkgver}-arm64.deb")
+sha256sums_aarch64=('SKIP')

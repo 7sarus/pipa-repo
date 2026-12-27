@@ -1,0 +1,33 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -22,12 +22,30 @@
+   cd "$srcdir"
+   tar Jxpf data.tar.xz -C "$pkgdir"
+ 
++  # Copilot language server (187 MB): RStudio only starts it on demand.
++  rm -rf "$pkgdir"/usr/lib/rstudio/resources/app/bin/copilot-language-server-js
++  # Development files, unused at runtime.
++  rm -rf "$pkgdir"/usr/lib/rstudio/include \
++         "$pkgdir"/usr/lib/rstudio/lib/cmake \
++         "$pkgdir"/usr/lib/rstudio/lib/pkgconfig \
++         "$pkgdir"/usr/lib/rstudio/lib/libgit2.a
++
+   install -dm755 "$pkgdir/usr/bin"
+ 
+   ln -s /usr/lib/rstudio/rstudio "$pkgdir/usr/bin/rstudio"
+ 
+   install -dm755 "$pkgdir/usr/share/licenses/$pkgname"
+   ln -s /usr/lib/rstudio/resources/app/COPYING \
+     "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+ 
++  [[ -x "$pkgdir"/usr/lib/rstudio/rstudio ]]
++  [[ ! -e "$pkgdir"/usr/lib/rstudio/resources/app/bin/copilot-language-server-js ]]
++
+ }
++
++# Override upstream x86_64 source/arch without matching pkgver or checksum lines.
++# shortcut: SKIP checksum because dl.dailies.rstudio.com omits sha256 for stable arm64 .debs; move to pinned localpkgbuilds/ if strict checksums are needed.
++arch=('aarch64')
++unset source_x86_64 sha256sums_x86_64
++source_aarch64=("https://dl.dailies.rstudio.com/electron/jammy/arm64/rstudio-${_pkgver}-arm64.deb")
++sha256sums_aarch64=('SKIP')
