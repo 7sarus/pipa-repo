@@ -9,9 +9,8 @@ on:
       - 'localpkgbuilds/**'
       - '.github/workflows/build.yml'
   schedule:
-    # GitHub drops/delays scheduled runs under load; hourly attempts make a missed day very unlikely.
-    # Already-published versions are skipped by the gate, so most runs are a no-op.
-    - cron: '23 * * * *'
+    # Twice weekly (Sun & Wed at 03:41 UTC / 09:11 IST): off-hour minute and quiet UTC window.
+    - cron: '41 3 * * 0,3'
 
 permissions:
   contents: read
