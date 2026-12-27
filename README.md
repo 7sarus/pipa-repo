@@ -1,6 +1,6 @@
-# pipa-repo
+# pipa-repo: Arch Linux ARM (aarch64) pacman repository
 
-An Arch Linux ARM (`aarch64`) pacman repository built natively on GitHub Actions (`ubuntu-24.04-arm`). Each workflow run builds unpublished recipes from `aurpkgbuilds/` (fetched live from AUR) and `localpkgbuilds/`, then publishes them to the `packages` release.
+Prebuilt Arch Linux ARM (`aarch64`) pacman packages built natively on GitHub Actions (`ubuntu-24.04-arm`), including RStudio Desktop for ARM64 and apklayer for running Android apps on Wayland. Each workflow run checks `aurpkgbuilds/` against AUR and builds unpublished recipes from both `aurpkgbuilds/` and `localpkgbuilds/`, then publishes them to the [`packages` release](https://github.com/7sarus/pipa-repo/releases/tag/packages).
 
 ## Packages
 
@@ -9,7 +9,26 @@ An Arch Linux ARM (`aarch64`) pacman repository built natively on GitHub Actions
 | `apklayer` | 0.5.27-1 | [https://github.com/erfanoabdi/apklayer](https://github.com/erfanoabdi/apklayer) | 7sarus | 2026-12-26 |
 | `rstudio-desktop-bin` | 2026.12.1.304-1 | [https://posit.co/products/open-source/rstudio/](https://posit.co/products/open-source/rstudio/) | Clemens Brunner | 2026-12-27 |
 
-Checked-in AUR recipes are snapshots; CI fetches each current AUR `PKGBUILD` at run time, keeps local-only assets, and applies `aur-update.patch` when present. Packages must declare `aarch64` or `any` in `arch=()`. Keep a `.SRCINFO` file (`makepkg --printsrcinfo > .SRCINFO`) in each package directory for database verification and this table.
+Checked-in AUR recipes are snapshots. At run time, CI clones each current AUR `PKGBUILD`, keeps local-only files, and applies `aur-update.patch` when present. Packages must declare `aarch64` or `any` in `arch=()` and keep a `.SRCINFO` file (`makepkg --printsrcinfo > .SRCINFO`) for database checks and this table.
+
+### apklayer
+
+Runs Android apps on Linux inside Wayland windows. Upstream only publishes `x86_64` Arch packages, so this recipe repacks the Fedora Rawhide (`fc46`) `aarch64` RPM and points its `libm.so.6` symlinks to `/usr/lib`.
+
+- Upstream: [github.com/erfanoabdi/apklayer](https://github.com/erfanoabdi/apklayer)
+- Releases: [github.com/erfanoabdi/apklayer/releases](https://github.com/erfanoabdi/apklayer/releases)
+- Recipe: [localpkgbuilds/apklayer/PKGBUILD](localpkgbuilds/apklayer/PKGBUILD)
+
+### rstudio-desktop-bin
+
+RStudio Desktop IDE for R on Arch Linux ARM (`aarch64`). Tracks the AUR `rstudio-desktop-bin` version, downloads Posit's `arm64` Debian build from `dl.dailies.rstudio.com`, and strips the bundled `copilot-language-server-js` (187 MB) plus unused development files (`include/`, `lib/cmake/`, `lib/pkgconfig/`, `lib/libgit2.a`). Built without checksum verification on the `.deb` because Posit does not publish `.sha256` files for stable `arm64` Debian builds on `dl.dailies.rstudio.com`.
+
+- Product page: [posit.co/products/open-source/rstudio](https://posit.co/products/open-source/rstudio/)
+- Source code (AGPL-3.0-or-later): [github.com/rstudio/rstudio](https://github.com/rstudio/rstudio)
+- AUR package: [aur.archlinux.org/packages/rstudio-desktop-bin](https://aur.archlinux.org/packages/rstudio-desktop-bin)
+- ARM64 patch: [aurpkgbuilds/rstudio-desktop-bin/aur-update.patch](aurpkgbuilds/rstudio-desktop-bin/aur-update.patch)
+
+Install RStudio Desktop directly after enabling the repo: `sudo pacman -S pipa-repo/rstudio-desktop-bin`.
 
 ## Client setup
 
