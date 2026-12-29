@@ -1,0 +1,9 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -33,3 +33,6 @@
+   # removes graphical tool
+   rm "${pkgdir}/usr/bin/warp-taskbar"
+ }
++
++# Append deps upstream omits: warp-svc/warp-cli link libtss2-{esys,tctildr,mu}.so.0 and libstdc++.so.6.
++depends+=('libstdc++' 'tpm2-tss')

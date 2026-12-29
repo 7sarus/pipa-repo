@@ -1,6 +1,6 @@
 # pipa-repo: Arch Linux ARM (aarch64) pacman repository
 
-Prebuilt Arch Linux ARM (`aarch64`) pacman packages built natively on GitHub Actions (`ubuntu-24.04-arm`), including RStudio Desktop for ARM64 and apklayer for running Android apps on Wayland. Each workflow run checks `aurpkgbuilds/` against AUR and builds unpublished recipes from both `aurpkgbuilds/` and `localpkgbuilds/`, then publishes them to the [`packages` release](https://github.com/7sarus/pipa-repo/releases/tag/packages).
+Prebuilt Arch Linux ARM (`aarch64`) pacman packages built natively on GitHub Actions (`ubuntu-24.04-arm`), including RStudio Desktop for ARM64, apklayer for running Android apps on Wayland, and the headless Cloudflare WARP client. Each workflow run checks `aurpkgbuilds/` against AUR and builds unpublished recipes from both `aurpkgbuilds/` and `localpkgbuilds/`, then publishes them to the [`packages` release](https://github.com/7sarus/pipa-repo/releases/tag/packages).
 
 ## Packages
 
@@ -18,6 +18,16 @@ Runs Android apps on Linux inside Wayland windows. Upstream only publishes `x86_
 - Upstream: [github.com/erfanoabdi/apklayer](https://github.com/erfanoabdi/apklayer)
 - Releases: [github.com/erfanoabdi/apklayer/releases](https://github.com/erfanoabdi/apklayer/releases)
 - Recipe: [localpkgbuilds/apklayer/PKGBUILD](localpkgbuilds/apklayer/PKGBUILD)
+
+### cloudflare-warp-nox-bin
+
+Cloudflare WARP client (`warp-svc`/`warp-cli`) without the GUI tray app. Tracks the AUR `cloudflare-warp-nox-bin`, which already ships an `aarch64` build from Cloudflare's `arm64` Debian package; the patch adds `libstdc++` and `tpm2-tss` to `depends` (upstream omits them though `warp-svc` links `libtss2-esys.so.0`).
+
+- Product page: [1.1.1.1](https://1.1.1.1)
+- AUR package: [aur.archlinux.org/packages/cloudflare-warp-nox-bin](https://aur.archlinux.org/packages/cloudflare-warp-nox-bin)
+- Deps patch: [aurpkgbuilds/cloudflare-warp-nox-bin/aur-update.patch](aurpkgbuilds/cloudflare-warp-nox-bin/aur-update.patch)
+
+Install directly after enabling the repo (`sudo pacman -S pipa-repo/cloudflare-warp-nox-bin`), then enable the service: `sudo systemctl enable --now warp-svc.service`, register with `warp-cli registration new`, and connect with `warp-cli mode proxy && warp-cli connect`.
 
 ### rstudio-desktop-bin
 
