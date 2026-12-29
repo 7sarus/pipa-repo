@@ -7,6 +7,7 @@ Prebuilt Arch Linux ARM (`aarch64`) pacman packages built natively on GitHub Act
 | Package | Vendored snapshot | Upstream source | Maintainer | Last updated |
 | --- | --- | --- | --- | --- |
 | `apklayer` | 0.5.27-1 | [https://github.com/erfanoabdi/apklayer](https://github.com/erfanoabdi/apklayer) | 7sarus | 2026-12-26 |
+| `cloudflare-warp-nox-bin` | 2026.9.3927-2 | [https://1.1.1.1](https://1.1.1.1) | "Amhairghin" Oscar Garcia Amor (https://ogarcia.me) | 2026-12-29 |
 | `rstudio-desktop-bin` | 2026.12.1.304-1 | [https://posit.co/products/open-source/rstudio/](https://posit.co/products/open-source/rstudio/) | Clemens Brunner | 2026-12-27 |
 
 Checked-in AUR recipes are snapshots. At run time, CI clones each current AUR `PKGBUILD`, keeps local-only files, and applies `aur-update.patch` when present. Packages must declare `aarch64` or `any` in `arch=()` and keep a `.SRCINFO` file (`makepkg --printsrcinfo > .SRCINFO`) for database checks and this table.
@@ -63,6 +64,7 @@ Last 10 workflow runs:
 
 | Run | Date/time (UTC) | Date/time (IST) | Trigger | Result | Commit |
 | --- | --- | --- | --- | --- | --- |
+| [#9](https://github.com/7sarus/pipa-repo/actions/runs/52592098289) | 2026-12-29 19:04 | 2026-12-30 00:34 | push | ✅ success | `6cfad87` feat(cloudflare-warp-nox-bin): add headless WARP client for aarch64 |
 | [#8](https://github.com/7sarus/pipa-repo/actions/runs/52097115730) | 2026-12-27 10:48 | 2026-12-27 16:18 | push | ✅ success | `1f7ae16` ci: change build schedule to twice weekly (Sun/Wed 03:41 UTC) |
 | [#7](https://github.com/7sarus/pipa-repo/actions/runs/52096371375) | 2026-12-27 10:42 | 2026-12-27 16:12 | push | ✅ success | `c828ec8` feat(rstudio-desktop-bin): track AUR for aarch64 and strip Copilot/dev files |
 | [#6](https://github.com/7sarus/pipa-repo/actions/runs/52095527291) | 2026-12-27 10:34 | 2026-12-27 16:04 | schedule | ✅ success | `1a8e624` docs: update README [skip ci] |
