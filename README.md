@@ -58,6 +58,52 @@ sudo pacman -Syu
 sudo pacman -S pipa-repo/<pkgname>
 ```
 
+## Niri auto-rotation (`niri-tablet`)
+
+`niri-tablet` ([github.com/GGEZUS/niri-tablet](https://github.com/GGEZUS/niri-tablet)) is currently built locally on `pipa` from `~/niri-tablet` (`makepkg` + `pacman -U`) and is not yet packaged in `pipa-repo`. Its `pkg/PKGBUILD` does not install `scripts/niri-rotate.sh` or `scripts/niri-rotate.service`.
+
+Prerequisites on `pipa`: `pipa-alarm/iio-sensor-proxy`, `libssc`, and `hexagonrpcd-sdsp.service` running. Verify orientation events first:
+
+```bash
+monitor-sensor --accel
+```
+
+Install the auto-rotate helper and user unit scoped to `niri.service` (so it does not run under `labwc`, `umbriel`, or `denial`):
+
+```bash
+mkdir -p ~/.local/bin ~/.config/systemd/user
+install -m 755 ~/niri-tablet/scripts/niri-rotate.sh ~/.local/bin/niri-rotate.sh
+sed -i 's|^\([[:space:]]*\)"$HOME/.local/bin/niri-osk.sh" resize|\1[ -x "$HOME/.local/bin/niri-osk.sh" ] \&\& "$HOME/.local/bin/niri-osk.sh" resize|' ~/.local/bin/niri-rotate.sh
+```
+
+Create `~/.config/systemd/user/niri-rotate.service`:
+
+```ini
+[Unit]
+Description=Auto-rotate niri outputs from the accelerometer
+PartOf=niri.service
+After=niri.service
+
+[Service]
+Environment=NIRI_ROTATE_OUTPUT=DSI-1
+ExecStart=%h/.local/bin/niri-rotate.sh
+Restart=on-failure
+
+[Install]
+WantedBy=niri.service
+```
+
+Enable it:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now niri-rotate.service
+```
+
+Notes:
+- On `pipa`, `iio-sensor-proxy` logs an all-zero firmware mount matrix and falls back to the identity matrix; if rotation axes are off when tilting, adjust the `case "$ORIENT"` mapping in `~/.local/bin/niri-rotate.sh`.
+- To add `niri-tablet` and this helper to `pipa-repo`, place a `PKGBUILD` (`arch=('aarch64')`) and `.SRCINFO` under `localpkgbuilds/niri-tablet/`, install `scripts/niri-rotate.sh` and the `DSI-1` user unit from `package()`, commit, and push.
+
 ## CI history
 
 Last 10 workflow runs:
