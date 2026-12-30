@@ -60,53 +60,19 @@ sudo pacman -S pipa-repo/<pkgname>
 
 ## Niri auto-rotation (`niri-tablet`)
 
-`niri-tablet` ([github.com/GGEZUS/niri-tablet](https://github.com/GGEZUS/niri-tablet)) is currently built locally on `pipa` from `~/niri-tablet` (`makepkg` + `pacman -U`) and is not yet packaged in `pipa-repo`. Its `pkg/PKGBUILD` does not install `scripts/niri-rotate.sh` or `scripts/niri-rotate.service`.
+`niri-tablet` ([github.com/GGEZUS/niri-tablet](https://github.com/GGEZUS/niri-tablet)) is packaged under [localpkgbuilds/niri-tablet/PKGBUILD](localpkgbuilds/niri-tablet/PKGBUILD) with a stripped binary, `/usr/bin/niri-rotate.sh`, and `/usr/lib/systemd/user/niri-rotate.service` scoped to `niri.service`.
 
-Prerequisites on `pipa`: `pipa-alarm/iio-sensor-proxy`, `libssc`, and `hexagonrpcd-sdsp.service` running. Verify orientation events first:
-
-```bash
-monitor-sensor --accel
-```
-
-Install the auto-rotate helper and user unit scoped to `niri.service` (so it does not run under `labwc`, `umbriel`, or `denial`):
+Prerequisites on `pipa`: `pipa-alarm/iio-sensor-proxy`, `libssc`, and `hexagonrpcd-sdsp.service` running (`monitor-sensor --accel` should report orientation events).
 
 ```bash
-mkdir -p ~/.local/bin ~/.config/systemd/user
-install -m 755 ~/niri-tablet/scripts/niri-rotate.sh ~/.local/bin/niri-rotate.sh
-sed -i 's|^\([[:space:]]*\)"$HOME/.local/bin/niri-osk.sh" resize|\1[ -x "$HOME/.local/bin/niri-osk.sh" ] \&\& "$HOME/.local/bin/niri-osk.sh" resize|' ~/.local/bin/niri-rotate.sh
-```
-
-Create `~/.config/systemd/user/niri-rotate.service`:
-
-```ini
-[Unit]
-Description=Auto-rotate niri outputs from the accelerometer
-PartOf=niri.service
-After=niri.service
-
-[Service]
-Environment=NIRI_ROTATE_OUTPUT=DSI-1
-ExecStart=%h/.local/bin/niri-rotate.sh
-Restart=on-failure
-
-[Install]
-WantedBy=niri.service
-```
-
-Enable it:
-
-```bash
-systemctl --user daemon-reload
+sudo pacman -S pipa-repo/niri-tablet
 systemctl --user enable --now niri-rotate.service
 ```
 
 Notes:
-- `pipa`'s `DSI-1` connector reports DRM `panel orientation: Right Side Up` (`3`, 270°), which `niri` composes onto `niri msg output DSI-1 transform <value>` (`normal` -> effective `270`, `90` -> `Normal`, `180` -> `90`, `270` -> `180`). Shift the `case "$ORIENT"` mapping in `~/.local/bin/niri-rotate.sh` by +90°:
-  - `bottom-up` -> `270`
-  - `right-up` -> `normal`
-  - `left-up` -> `180`
-  - `*` (`normal`) -> `90`
-- To add `niri-tablet` and this helper to `pipa-repo`, place a `PKGBUILD` (`arch=('aarch64')`) and `.SRCINFO` under `localpkgbuilds/niri-tablet/`, install `scripts/niri-rotate.sh` (with the `DSI-1` +90° mapping and `niri-osk.sh` guard) and the `DSI-1` user unit from `package()`, commit, and push.
+- Add `IgnorePkg = niri` in `/etc/pacman.conf` so `pacman -Syu` does not replace it with stock `niri`.
+- `pipa`'s `DSI-1` connector reports DRM `panel orientation: Right Side Up` (`3`, 270°), so the packaged `niri-rotate.sh` shifts orientations by +90° (`bottom-up` -> `270`, `right-up` -> `normal`, `left-up` -> `180`, `normal` -> `90`) and guards `$HOME/.local/bin/niri-osk.sh resize`.
+- `niri-rotate.service` sets `NIRI_ROTATE_OUTPUT=DSI-1` and binds to `niri.service` so it does not run under `labwc`, `umbriel`, or `denial`.
 
 ## CI history
 

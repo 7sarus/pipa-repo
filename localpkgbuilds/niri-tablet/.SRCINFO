@@ -1,0 +1,34 @@
+pkgbase = niri-tablet
+	pkgdesc = Scrollable-tiling Wayland compositor with touchscreen gestures and pipa DSI-1 auto-rotation
+	pkgver = 26.12.25.g3da3ccee
+	pkgrel = 1
+	url = https://github.com/GGEZUS/niri-tablet
+	install = niri-tablet.install
+	arch = aarch64
+	license = GPL-3.0-only
+	makedepends = rust
+	makedepends = clang
+	makedepends = git
+	depends = cairo
+	depends = glib2
+	depends = glibc
+	depends = libdisplay-info
+	depends = libgcc
+	depends = libinput
+	depends = libpipewire
+	depends = libxkbcommon
+	depends = mesa
+	depends = pango
+	depends = pixman
+	depends = seatd
+	depends = systemd-libs
+	depends = xdg-desktop-portal-impl
+	optdepends = iio-sensor-proxy: accelerometer auto-rotation (niri-rotate.service)
+	provides = niri
+	conflicts = niri
+	source = git+https://github.com/niri-wm/niri.git#tag=v26.12
+	source = niri-tablet-e7eb31999d0cc89a45acb990594df611acffd080.tar.gz::https://github.com/GGEZUS/niri-tablet/archive/e7eb31999d0cc89a45acb990594df611acffd080.tar.gz
+	sha256sums = SKIP
+	sha256sums = a0d8cf4c61b825da604cc07061f78135d6937b973322b7d2170a65b3d7193e4d
+
+pkgname = niri-tablet
