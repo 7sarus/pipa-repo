@@ -8,6 +8,7 @@ Prebuilt Arch Linux ARM (`aarch64`) pacman packages built natively on GitHub Act
 | --- | --- | --- | --- | --- |
 | `apklayer` | 0.5.27-1 | [https://github.com/erfanoabdi/apklayer](https://github.com/erfanoabdi/apklayer) | 7sarus | 2026-12-26 |
 | `cloudflare-warp-nox-bin` | 2026.9.3927-2 | [https://1.1.1.1](https://1.1.1.1) | "Amhairghin" Oscar Garcia Amor (https://ogarcia.me) | 2026-12-29 |
+| `niri-tablet` | 26.12.25.g3da3ccee-1 | [https://github.com/GGEZUS/niri-tablet](https://github.com/GGEZUS/niri-tablet) | 7sarus | 2026-12-30 |
 | `rstudio-desktop-bin` | 2026.12.1.304-1 | [https://posit.co/products/open-source/rstudio/](https://posit.co/products/open-source/rstudio/) | Clemens Brunner | 2026-12-27 |
 
 Checked-in AUR recipes are snapshots. At run time, CI clones each current AUR `PKGBUILD`, keeps local-only files, and applies `aur-update.patch` when present. Packages must declare `aarch64` or `any` in `arch=()` and keep a `.SRCINFO` file (`makepkg --printsrcinfo > .SRCINFO`) for database checks and this table.
@@ -80,6 +81,7 @@ Last 10 workflow runs:
 
 | Run | Date/time (UTC) | Date/time (IST) | Trigger | Result | Commit |
 | --- | --- | --- | --- | --- | --- |
+| [#15](https://github.com/7sarus/pipa-repo/actions/runs/52786059381) | 2026-12-30 16:05 | 2026-12-30 21:35 | push | ✅ success | `a309613` feat(niri-tablet): add aarch64 package with DSI-1 auto-rotation |
 | [#14](https://github.com/7sarus/pipa-repo/actions/runs/52751378604) | 2026-12-30 12:38 | 2026-12-30 18:08 | push | ✅ success | `9e722e2` revert(steam): remove local steam pkgbuild in favor of pipa-alarm/steam |
 | [#13](https://github.com/7sarus/pipa-repo/actions/runs/52748695469) | 2026-12-30 12:22 | 2026-12-30 17:52 | push | ✅ success | `8364df3` feat(steam): add native aarch64 steam and steam-devices packages |
 | [#12](https://github.com/7sarus/pipa-repo/actions/runs/52738301062) | 2026-12-30 11:16 | 2026-12-30 16:46 | schedule | ✅ success | `1e8cd9b` docs: update README [skip ci] |
@@ -89,7 +91,6 @@ Last 10 workflow runs:
 | [#8](https://github.com/7sarus/pipa-repo/actions/runs/52097115730) | 2026-12-27 10:48 | 2026-12-27 16:18 | push | ✅ success | `1f7ae16` ci: change build schedule to twice weekly (Sun/Wed 03:41 UTC) |
 | [#7](https://github.com/7sarus/pipa-repo/actions/runs/52096371375) | 2026-12-27 10:42 | 2026-12-27 16:12 | push | ✅ success | `c828ec8` feat(rstudio-desktop-bin): track AUR for aarch64 and strip Copilot/dev files |
 | [#6](https://github.com/7sarus/pipa-repo/actions/runs/52095527291) | 2026-12-27 10:34 | 2026-12-27 16:04 | schedule | ✅ success | `1a8e624` docs: update README [skip ci] |
-| [#5](https://github.com/7sarus/pipa-repo/actions/runs/52045796956) | 2026-12-27 02:42 | 2026-12-27 08:12 | schedule | ✅ success | `3550786` docs: update README [skip ci] |
 
 ## Package updates
 
