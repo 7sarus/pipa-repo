@@ -64,6 +64,7 @@ Last 10 workflow runs:
 
 | Run | Date/time (UTC) | Date/time (IST) | Trigger | Result | Commit |
 | --- | --- | --- | --- | --- | --- |
+| [#12](https://github.com/7sarus/pipa-repo/actions/runs/52738301062) | 2026-12-30 11:16 | 2026-12-30 16:46 | schedule | ✅ success | `1e8cd9b` docs: update README [skip ci] |
 | [#11](https://github.com/7sarus/pipa-repo/actions/runs/52602911374) | 2026-12-29 20:06 | 2026-12-30 01:36 | push | ✅ success | `8a8f895` ci(apklayer): resolve latest upstream release and sha256 at build time |
 | [#10](https://github.com/7sarus/pipa-repo/actions/runs/52601390898) | 2026-12-29 19:56 | 2026-12-30 01:26 | workflow_dispatch | ✅ success | `762326b` docs: update README [skip ci] |
 | [#9](https://github.com/7sarus/pipa-repo/actions/runs/52592098289) | 2026-12-29 19:04 | 2026-12-30 00:34 | push | ✅ success | `6cfad87` feat(cloudflare-warp-nox-bin): add headless WARP client for aarch64 |
