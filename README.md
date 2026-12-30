@@ -9,6 +9,8 @@ Prebuilt Arch Linux ARM (`aarch64`) pacman packages built natively on GitHub Act
 | `apklayer` | 0.5.27-1 | [https://github.com/erfanoabdi/apklayer](https://github.com/erfanoabdi/apklayer) | 7sarus | 2026-12-26 |
 | `cloudflare-warp-nox-bin` | 2026.9.3927-2 | [https://1.1.1.1](https://1.1.1.1) | "Amhairghin" Oscar Garcia Amor (https://ogarcia.me) | 2026-12-29 |
 | `rstudio-desktop-bin` | 2026.12.1.304-1 | [https://posit.co/products/open-source/rstudio/](https://posit.co/products/open-source/rstudio/) | Clemens Brunner | 2026-12-27 |
+| `steam` | 1.0.0.87-1 | [https://steampowered.com/](https://steampowered.com/) | 7sarus | 2026-12-30 |
+| `steam-devices` | 1.0.0.87-1 | [https://steampowered.com/](https://steampowered.com/) | 7sarus | 2026-12-30 |
 
 Checked-in AUR recipes are snapshots. At run time, CI clones each current AUR `PKGBUILD`, keeps local-only files, and applies `aur-update.patch` when present. Packages must declare `aarch64` or `any` in `arch=()` and keep a `.SRCINFO` file (`makepkg --printsrcinfo > .SRCINFO`) for database checks and this table.
 
@@ -64,6 +66,7 @@ Last 10 workflow runs:
 
 | Run | Date/time (UTC) | Date/time (IST) | Trigger | Result | Commit |
 | --- | --- | --- | --- | --- | --- |
+| [#13](https://github.com/7sarus/pipa-repo/actions/runs/52748695469) | 2026-12-30 12:22 | 2026-12-30 17:52 | push | ✅ success | `8364df3` feat(steam): add native aarch64 steam and steam-devices packages |
 | [#12](https://github.com/7sarus/pipa-repo/actions/runs/52738301062) | 2026-12-30 11:16 | 2026-12-30 16:46 | schedule | ✅ success | `1e8cd9b` docs: update README [skip ci] |
 | [#11](https://github.com/7sarus/pipa-repo/actions/runs/52602911374) | 2026-12-29 20:06 | 2026-12-30 01:36 | push | ✅ success | `8a8f895` ci(apklayer): resolve latest upstream release and sha256 at build time |
 | [#10](https://github.com/7sarus/pipa-repo/actions/runs/52601390898) | 2026-12-29 19:56 | 2026-12-30 01:26 | workflow_dispatch | ✅ success | `762326b` docs: update README [skip ci] |
@@ -73,7 +76,6 @@ Last 10 workflow runs:
 | [#6](https://github.com/7sarus/pipa-repo/actions/runs/52095527291) | 2026-12-27 10:34 | 2026-12-27 16:04 | schedule | ✅ success | `1a8e624` docs: update README [skip ci] |
 | [#5](https://github.com/7sarus/pipa-repo/actions/runs/52045796956) | 2026-12-27 02:42 | 2026-12-27 08:12 | schedule | ✅ success | `3550786` docs: update README [skip ci] |
 | [#4](https://github.com/7sarus/pipa-repo/actions/runs/52020995744) | 2026-12-26 22:54 | 2026-12-27 04:24 | schedule | ✅ success | `46a4f36` docs: update README [skip ci] |
-| [#3](https://github.com/7sarus/pipa-repo/actions/runs/51994377352) | 2026-12-26 19:07 | 2026-12-27 00:37 | workflow_dispatch | ✅ success | `3f9bb52` feat: scaffold aarch64 repo CI and add apklayer 0.5.27 |
 
 ## Package updates
 
