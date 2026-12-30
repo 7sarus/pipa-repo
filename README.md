@@ -101,8 +101,12 @@ systemctl --user enable --now niri-rotate.service
 ```
 
 Notes:
-- On `pipa`, `iio-sensor-proxy` logs an all-zero firmware mount matrix and falls back to the identity matrix; if rotation axes are off when tilting, adjust the `case "$ORIENT"` mapping in `~/.local/bin/niri-rotate.sh`.
-- To add `niri-tablet` and this helper to `pipa-repo`, place a `PKGBUILD` (`arch=('aarch64')`) and `.SRCINFO` under `localpkgbuilds/niri-tablet/`, install `scripts/niri-rotate.sh` and the `DSI-1` user unit from `package()`, commit, and push.
+- `pipa`'s `DSI-1` connector reports DRM `panel orientation: Right Side Up` (`3`, 270°), which `niri` composes onto `niri msg output DSI-1 transform <value>` (`normal` -> effective `270`, `90` -> `Normal`, `180` -> `90`, `270` -> `180`). Shift the `case "$ORIENT"` mapping in `~/.local/bin/niri-rotate.sh` by +90°:
+  - `bottom-up` -> `270`
+  - `right-up` -> `normal`
+  - `left-up` -> `180`
+  - `*` (`normal`) -> `90`
+- To add `niri-tablet` and this helper to `pipa-repo`, place a `PKGBUILD` (`arch=('aarch64')`) and `.SRCINFO` under `localpkgbuilds/niri-tablet/`, install `scripts/niri-rotate.sh` (with the `DSI-1` +90° mapping and `niri-osk.sh` guard) and the `DSI-1` user unit from `package()`, commit, and push.
 
 ## CI history
 
