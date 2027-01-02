@@ -33,6 +33,13 @@ Cloudflare WARP client (`warp-svc`/`warp-cli`) without the GUI tray app. Tracks 
 
 Install directly after enabling the repo (`sudo pacman -S pipa-repo/cloudflare-warp-nox-bin`), then enable the service: `sudo systemctl enable --now warp-svc.service`, register with `warp-cli registration new`, and connect with `warp-cli mode proxy && warp-cli connect`.
 
+### ram-cli
+
+Animated terminal dashboard showing which app is using memory; the command is `ram`. Tracks the AUR `ram-cli`, built from source for `aarch64`.
+
+- Upstream: [github.com/cesarferreira/ram](https://github.com/cesarferreira/ram)
+- AUR package: [aur.archlinux.org/packages/ram-cli](https://aur.archlinux.org/packages/ram-cli)
+
 ### rstudio-desktop-bin
 
 RStudio Desktop IDE for R on Arch Linux ARM (`aarch64`). Tracks the AUR `rstudio-desktop-bin` version, downloads Posit's `arm64` Debian build from `dl.dailies.rstudio.com`, and strips the bundled `copilot-language-server-js` (187 MB) plus unused development files (`include/`, `lib/cmake/`, `lib/pkgconfig/`, `lib/libgit2.a`). Built without checksum verification on the `.deb` because Posit does not publish `.sha256` files for stable `arm64` Debian builds on `dl.dailies.rstudio.com`.
