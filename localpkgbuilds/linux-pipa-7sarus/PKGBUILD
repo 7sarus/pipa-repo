@@ -10,12 +10,12 @@ license=('GPL-2.0-only')
 options=('!strip' '!debug' '!lto')
 _rel_url="${url}/releases/download/v${pkgver}-${pkgrel}"
 source=(
-    "${_rel_url}/${pkgbase}-${pkgver}-${pkgrel}-aarch64.pkg.tar.zst"
-    "${_rel_url}/${pkgbase}-headers-${pkgver}-${pkgrel}-aarch64.pkg.tar.zst"
+    "upstream-${pkgbase}-${pkgver}-${pkgrel}-aarch64.pkg.tar.zst::${_rel_url}/${pkgbase}-${pkgver}-${pkgrel}-aarch64.pkg.tar.zst"
+    "upstream-${pkgbase}-headers-${pkgver}-${pkgrel}-aarch64.pkg.tar.zst::${_rel_url}/${pkgbase}-headers-${pkgver}-${pkgrel}-aarch64.pkg.tar.zst"
 )
 noextract=(
-    "${pkgbase}-${pkgver}-${pkgrel}-aarch64.pkg.tar.zst"
-    "${pkgbase}-headers-${pkgver}-${pkgrel}-aarch64.pkg.tar.zst"
+    "upstream-${pkgbase}-${pkgver}-${pkgrel}-aarch64.pkg.tar.zst"
+    "upstream-${pkgbase}-headers-${pkgver}-${pkgrel}-aarch64.pkg.tar.zst"
 )
 sha256sums=(
     '1a16657bc3889216704bd23a7d2afda7c982aeafca1d108e42c823043b7df750'
@@ -44,7 +44,7 @@ package_linux-pipa-7sarus() {
     conflicts=('linux-aarch64')
     backup=("boot/${pkgbase}/cmdline.txt")
 
-    bsdtar -xpf "${srcdir}/${pkgbase}-${pkgver}-${pkgrel}-aarch64.pkg.tar.zst" \
+    bsdtar -xpf "${srcdir}/upstream-${pkgbase}-${pkgver}-${pkgrel}-aarch64.pkg.tar.zst" \
         --exclude='.PKGINFO' --exclude='.MTREE' --exclude='.BUILDINFO' --exclude='.INSTALL' \
         -C "${pkgdir}"
 }
@@ -54,7 +54,7 @@ package_linux-pipa-7sarus-headers() {
     provides=("linux-headers=${pkgver}")
     conflicts=('linux-aarch64-headers')
 
-    bsdtar -xpf "${srcdir}/${pkgbase}-headers-${pkgver}-${pkgrel}-aarch64.pkg.tar.zst" \
+    bsdtar -xpf "${srcdir}/upstream-${pkgbase}-headers-${pkgver}-${pkgrel}-aarch64.pkg.tar.zst" \
         --exclude='.PKGINFO' --exclude='.MTREE' --exclude='.BUILDINFO' --exclude='.INSTALL' \
         -C "${pkgdir}"
 }

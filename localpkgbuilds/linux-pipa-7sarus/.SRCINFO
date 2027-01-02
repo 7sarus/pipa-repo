@@ -4,13 +4,13 @@ pkgbase = linux-pipa-7sarus
 	url = https://github.com/7sarus/pipa.kernel
 	arch = aarch64
 	license = GPL-2.0-only
-	noextract = linux-pipa-7sarus-7.4.0-13-aarch64.pkg.tar.zst
-	noextract = linux-pipa-7sarus-headers-7.4.0-13-aarch64.pkg.tar.zst
+	noextract = upstream-linux-pipa-7sarus-7.4.0-13-aarch64.pkg.tar.zst
+	noextract = upstream-linux-pipa-7sarus-headers-7.4.0-13-aarch64.pkg.tar.zst
 	options = !strip
 	options = !debug
 	options = !lto
-	source = https://github.com/7sarus/pipa.kernel/releases/download/v7.4.0-13/linux-pipa-7sarus-7.4.0-13-aarch64.pkg.tar.zst
-	source = https://github.com/7sarus/pipa.kernel/releases/download/v7.4.0-13/linux-pipa-7sarus-headers-7.4.0-13-aarch64.pkg.tar.zst
+	source = upstream-linux-pipa-7sarus-7.4.0-13-aarch64.pkg.tar.zst::https://github.com/7sarus/pipa.kernel/releases/download/v7.4.0-13/linux-pipa-7sarus-7.4.0-13-aarch64.pkg.tar.zst
+	source = upstream-linux-pipa-7sarus-headers-7.4.0-13-aarch64.pkg.tar.zst::https://github.com/7sarus/pipa.kernel/releases/download/v7.4.0-13/linux-pipa-7sarus-headers-7.4.0-13-aarch64.pkg.tar.zst
 	sha256sums = 1a16657bc3889216704bd23a7d2afda7c982aeafca1d108e42c823043b7df750
 	sha256sums = b9526a6033e8ee572418e2f8aba6d467c6e0292f33d053b2a15c29f837bafc6e
 
