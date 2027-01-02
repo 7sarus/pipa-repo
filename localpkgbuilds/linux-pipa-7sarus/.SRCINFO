@@ -1,0 +1,40 @@
+pkgbase = linux-pipa-7sarus
+	pkgver = 7.4.0
+	pkgrel = 13
+	url = https://github.com/7sarus/pipa.kernel
+	arch = aarch64
+	license = GPL-2.0-only
+	noextract = linux-pipa-7sarus-7.4.0-13-aarch64.pkg.tar.zst
+	noextract = linux-pipa-7sarus-headers-7.4.0-13-aarch64.pkg.tar.zst
+	options = !strip
+	options = !debug
+	options = !lto
+	source = https://github.com/7sarus/pipa.kernel/releases/download/v7.4.0-13/linux-pipa-7sarus-7.4.0-13-aarch64.pkg.tar.zst
+	source = https://github.com/7sarus/pipa.kernel/releases/download/v7.4.0-13/linux-pipa-7sarus-headers-7.4.0-13-aarch64.pkg.tar.zst
+	sha256sums = 1a16657bc3889216704bd23a7d2afda7c982aeafca1d108e42c823043b7df750
+	sha256sums = b9526a6033e8ee572418e2f8aba6d467c6e0292f33d053b2a15c29f837bafc6e
+
+pkgname = linux-pipa-7sarus
+	pkgdesc = Linux kernel and modules for Xiaomi Pad 6 (pipa) with Landlock enabled
+	depends = linux-firmware-pipa-adreno
+	depends = linux-firmware-pipa-adsp
+	depends = linux-firmware-pipa-cdsp
+	depends = linux-firmware-pipa-awinic
+	depends = linux-firmware-pipa-nuvolta
+	depends = linux-firmware-pipa-novatek
+	depends = linux-firmware-pipa-hexagonfs
+	depends = linux-firmware-pipa-slpi
+	depends = coreutils
+	depends = linux-firmware
+	depends = linux-firmware-qcom
+	depends = kmod
+	depends = mkinitcpio>=0.7
+	optdepends = wireless-regdb: to set the correct wireless channels of your country
+	provides = linux=7.4.0
+	conflicts = linux-aarch64
+	backup = boot/linux-pipa-7sarus/cmdline.txt
+
+pkgname = linux-pipa-7sarus-headers
+	pkgdesc = Header files and scripts for building modules for linux-pipa-7sarus
+	provides = linux-headers=7.4.0
+	conflicts = linux-aarch64-headers
