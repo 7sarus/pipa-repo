@@ -11,6 +11,7 @@ Prebuilt Arch Linux ARM (`aarch64`) pacman packages built natively on GitHub Act
 | `linux-pipa-7sarus` | 7.4.0-13 | [https://github.com/7sarus/pipa.kernel](https://github.com/7sarus/pipa.kernel) | 7sarus | 2027-01-02 |
 | `linux-pipa-7sarus-headers` | 7.4.0-13 | [https://github.com/7sarus/pipa.kernel](https://github.com/7sarus/pipa.kernel) | 7sarus | 2027-01-02 |
 | `niri-tablet` | 26.12.25.g3da3ccee-1 | [https://github.com/GGEZUS/niri-tablet](https://github.com/GGEZUS/niri-tablet) | 7sarus | 2026-12-30 |
+| `ram-cli` | 0.6.1-1 | [https://github.com/cesarferreira/ram](https://github.com/cesarferreira/ram) | Rafael Dominiquini | 2027-01-02 |
 | `rstudio-desktop-bin` | 2026.12.1.304-1 | [https://posit.co/products/open-source/rstudio/](https://posit.co/products/open-source/rstudio/) | Clemens Brunner | 2026-12-27 |
 
 Checked-in AUR recipes are snapshots. At run time, CI clones each current AUR `PKGBUILD`, keeps local-only files, and applies `aur-update.patch` when present. Packages must declare `aarch64` or `any` in `arch=()` and keep a `.SRCINFO` file (`makepkg --printsrcinfo > .SRCINFO`) for database checks and this table.
@@ -90,6 +91,7 @@ Last 10 workflow runs:
 
 | Run | Date/time (UTC) | Date/time (IST) | Trigger | Result | Commit |
 | --- | --- | --- | --- | --- | --- |
+| [#18](https://github.com/7sarus/pipa-repo/actions/runs/53354523669) | 2027-01-02 20:37 | 2027-01-03 02:07 | push | ✅ success | `bff42db` feat: add ram-cli |
 | [#17](https://github.com/7sarus/pipa-repo/actions/runs/53307565666) | 2027-01-02 14:04 | 2027-01-02 19:34 | push | ✅ success | `1fda198` localpkgbuilds/linux-pipa-7sarus: rename downloaded source to avoid PKGDEST collision |
 | [#15](https://github.com/7sarus/pipa-repo/actions/runs/52786059381) | 2026-12-30 16:05 | 2026-12-30 21:35 | push | ✅ success | `a309613` feat(niri-tablet): add aarch64 package with DSI-1 auto-rotation |
 | [#14](https://github.com/7sarus/pipa-repo/actions/runs/52751378604) | 2026-12-30 12:38 | 2026-12-30 18:08 | push | ✅ success | `9e722e2` revert(steam): remove local steam pkgbuild in favor of pipa-alarm/steam |
@@ -99,7 +101,6 @@ Last 10 workflow runs:
 | [#10](https://github.com/7sarus/pipa-repo/actions/runs/52601390898) | 2026-12-29 19:56 | 2026-12-30 01:26 | workflow_dispatch | ✅ success | `762326b` docs: update README [skip ci] |
 | [#9](https://github.com/7sarus/pipa-repo/actions/runs/52592098289) | 2026-12-29 19:04 | 2026-12-30 00:34 | push | ✅ success | `6cfad87` feat(cloudflare-warp-nox-bin): add headless WARP client for aarch64 |
 | [#8](https://github.com/7sarus/pipa-repo/actions/runs/52097115730) | 2026-12-27 10:48 | 2026-12-27 16:18 | push | ✅ success | `1f7ae16` ci: change build schedule to twice weekly (Sun/Wed 03:41 UTC) |
-| [#7](https://github.com/7sarus/pipa-repo/actions/runs/52096371375) | 2026-12-27 10:42 | 2026-12-27 16:12 | push | ✅ success | `c828ec8` feat(rstudio-desktop-bin): track AUR for aarch64 and strip Copilot/dev files |
 
 ## Package updates
 
